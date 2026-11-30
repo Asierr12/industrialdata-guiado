@@ -16,6 +16,7 @@ He utilizado un asistente de IA (Claude, de Anthropic) en este trabajo. Declaro 
 | `experimentos.py` (A7) | Redactó las agregaciones pandas y Spark | `test_A7_*`; equivalencia Spark con `scripts/compare_spark.py` |
 | `tests/test_propias.py` | Propuso 24 casos con el error que detecta cada uno | Ejecución de las pruebas |
 | `scripts/hallazgos.py`, documentación e informe | Generó tablas, figuras y borradores | Contraste de cada cifra con los ficheros de `snapshots/` y `reports/` |
+| Vídeo de presentación | Montó el vídeo con subtítulos y marcas a partir de capturas reales del panel en ejecución y de la salida real de Docker en mi equipo | Las cifras del vídeo coinciden con `reports/evidencias/` |
 
 Errores o limitaciones detectados al verificar: el entorno donde se redactó el código no tenía `pyarrow`, `fastavro` ni `pyspark`; por eso las pruebas y las mediciones de formatos, Spark y volumen se repitieron en el contenedor Docker de mi ordenador (60 pruebas superadas). Solo se publican los tiempos medidos allí (`reports/evidencias/`).
 
