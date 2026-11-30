@@ -19,6 +19,18 @@
 
 **Resultados con el perfil de 24 h (semilla 42):** 31.697 líneas leídas = 31.691 aceptadas + 1 duplicado + 5 rechazos. Se detectan 6 episodios, uno por escenario (S02–S06). Repetir la carga no añade filas y el lote tardío añade exactamente 1.
 
+## Capturas del panel y vídeo
+
+Capturas del panel en ejecución (`http://localhost:8503`, carga `c949d53b…` con catálogo PostgreSQL):
+
+| Incidencias detectadas | Evidencia del episodio M01 (90 °C > 80 °C) |
+|---|---|
+| ![Incidencias](reports/capturas/01_incidencias.jpg) | ![Evidencia M01](reports/capturas/02_evidencia_M01.jpg) |
+| **Consumo improductivo de M04 (0,02 kWh/pieza a las 04:00)** | **Calidad: rechazos en cuarentena con su motivo** |
+| ![Energía M04](reports/capturas/03_energia_M04.jpg) | ![Cuarentena](reports/capturas/04_calidad_cuarentena.jpg) |
+
+**Vídeo (3 min 26 s):** [`reports/video/Video_IndustrialData_Asier_Nunez_Correa.mp4`](reports/video/Video_IndustrialData_Asier_Nunez_Correa.mp4) · **Informe en PDF:** [`reports/Informe_IndustrialData_Asier_Nunez_Correa.pdf`](reports/Informe_IndustrialData_Asier_Nunez_Correa.pdf) · **Notebook:** [`notebooks/01_evidencias_guiadas.ipynb`](notebooks/01_evidencias_guiadas.ipynb)
+
 **Problema:** convertir cuatro fuentes heterogéneas (JSONL de sensores, CSV de producción y de mantenimiento, catálogo PostgreSQL) en incidencias e indicadores fiables, sin inventar datos desconocidos.
 
 **Limitaciones:** datos sintéticos; las alertas son por umbral, no fallos confirmados; la energía se integra a partir de muestras de potencia, no de un contador; Spark se ejecuta en `local[2]`. Más detalle en el apartado 6 del informe.
