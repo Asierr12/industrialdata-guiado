@@ -82,7 +82,7 @@ El modelo completo, el diccionario de datos y la tabla de indicadores están en 
 | 2ª (repetición) | 31.697 | 0 | 31.692 | 5 | 31.691 |
 | 3ª (lote tardío) | 31.698 | 1 | 31.692 | 5 | 31.692 |
 
-La repetición no añade ninguna fila (idempotencia, P02). El lote tardío añade exactamente la observación de M01·temperatura de las 00:30Z, recibida una hora después del cierre del periodo (P06).
+La carga inicial en Docker, con el catálogo leído de PostgreSQL (`run_id` c949d53b…, 2,0 s), da exactamente estas cifras; la evidencia está en `reports/evidencias/carga_docker.json`. La repetición no añade ninguna fila (idempotencia, P02). El lote tardío añade exactamente la observación de M01·temperatura de las 00:30Z, recibida una hora después del cierre del periodo (P06).
 
 **Publicación.** Cada ejecución escribe una instantánea completa y solo después sustituye `current.json` de forma atómica. Si una carga falla, el panel sigue mostrando la última publicación válida (P11, `test_failed_run_keeps_pointer`).
 
@@ -152,12 +152,14 @@ Solo un sensor no alcanza el 100 % de cobertura: M03·temperatura, con 1430/1440
 
 ### 5.1 Pruebas
 
+En el contenedor Docker, `pytest -q` ejecuta las 60 pruebas y todas pasan en 3,8 s.
+
 | Grupo | Casos | Resultado |
 |---|---:|---|
 | Públicas del alumno (`test_alumno.py`) | 16 | Superadas |
 | Propias (`test_propias.py`) | 24 | Superadas |
 | Integración P01–P11 (`test_reference.py`) | 16 | Superadas |
-| Infraestructura (`-m infra`) | 4 | Ejecutar en Docker |
+| Infraestructura (`-m infra`) | 4 | Superadas |
 
 Cada prueba propia documenta el error que detectaría. Ejemplos: comparación estricta en el rango físico, confundir el límite operativo con el físico, contar dos veces un reenvío con otro `event_id`, no recortar un segmento que cruza la hora, o agrupar por hora local en lugar de UTC.
 
@@ -175,22 +177,53 @@ Con la lista, `in` es O(n), así que el recorrido completo es O(n²): multiplica
 
 ### 5.3 Formatos, motores y volumen
 
-Las mediciones de CSV frente a Parquet (`scripts/benchmark.py`), pandas frente a Spark `local[2]` (`scripts/compare_spark.py`, equivalencia con `rtol=atol=1e-9`) y los perfiles de 100.000 y un millón de observaciones (`scripts/validate_volume.py`) se ejecutan en el contenedor Docker. Sus resultados están en `data/reports/*.json` y en el notebook `notebooks/01_evidencias_guiadas.ipynb`.
+Mediciones tomadas en el contenedor Docker del proyecto (Docker Desktop en Windows; Python 3.12.9, pandas 2.2.3, pyarrow 19.0.1). El JSON original de cada medición está en `reports/evidencias/`.
 
-<!-- COMPLETAR con las medianas reales de format_benchmark.json, spark_comparison.json y volume*.json -->
+**CSV frente a Parquet** (`scripts/benchmark.py`). Se mide la lectura y agregación de las 31.691 filas canónicas, con la mediana de 3 repeticiones en un subproceso nuevo cada vez:
 
-Criterios de interpretación:
+| Formato | Tamaño | Tiempo (mediana) | RSS pico |
+|---|---:|---:|---:|
+| CSV | 7,24 MB | 87,2 ms | 129,9 MB |
+| Parquet | 1,19 MB | 82,3 ms | 160,8 MB |
 
-- Parquet es columnar y comprimido, y su ventaja depende de leer pocas columnas.
-- El arranque de Spark se registra aparte. En `local[2]` con este volumen no se espera una ventaja de Spark.
-- Un millón de filas en memoria no demuestra escalabilidad distribuida.
+- **Tamaño:** Parquet ocupa 6,1 veces menos gracias a la compresión y la codificación por columnas. Esto confirma la hipótesis de 5–10 veces usada en el apartado 5.4.
+- **Tiempo:** con este volumen las diferencias son mínimas (−6 %), porque el coste fijo de pandas domina.
+- **Memoria:** el pico de memoria es mayor con Parquet porque se carga `pyarrow`.
+- **Conclusión:** no puede afirmarse una ventaja universal de velocidad; sí una ventaja clara de almacenamiento.
+- **Límites de la medición:** no se vació la caché del sistema y la memoria (RSS) incluye el intérprete y las bibliotecas.
+
+**pandas frente a Spark** (`scripts/compare_spark.py`, Spark 4.0.3 en `local[2]`, 2 CPU y 3 GB):
+
+| Repetición | pandas (s) | Spark (s) | Filas | Grupos |
+|---:|---:|---:|---:|---:|
+| 1 | 0,094 | 3,590 | 31.691 | 150 |
+| 2 | 0,082 | 0,549 | 31.691 | 150 |
+| 3 | 0,092 | 0,483 | 31.691 | 150 |
+
+- **Equivalencia:** los resultados coinciden con `rtol=atol=1e-9`: 150 grupos (6 máquinas × 25 horas, incluida la muestra del instante final).
+- **Arranque:** la sesión de Spark tardó 3,39 s, sin contar la primera consulta.
+- **Tiempos:** incluso ya en caliente, Spark es entre 5 y 6 veces más lento que pandas. Planificar, serializar y llamar a `toPandas()` cuesta más que procesar 31.691 filas.
+- **Conclusión:** la diferencia en la 1.ª repetición se debe al arranque de la JVM y a la compilación de las consultas. Spark solo compensaría con volúmenes que no caben en la memoria de un proceso o repartidos en varios nodos. `local[2]` no demuestra ventaja distribuida.
+
+**Perfil de 100.000 observaciones** (`scripts/validate_volume.py --minutes 4600`):
+
+| Fase | Tiempo | RSS pico |
+|---|---:|---:|
+| Generación | 9,96 s | 22,7 MB |
+| Pipeline completo | 8,59 s | 423,9 MB |
+
+- **Resultado:** 101.217 líneas leídas = 101.211 aceptadas + 1 duplicado + 5 rechazos. Coinciden exactamente con las 101.211 esperadas.
+- **Comprobaciones superadas:** unicidad sensor/instante, seis episodios con sus límites, SHA256 de las fuentes intactos y Avro legible.
+- **Tamaño:** la instantánea publicada ocupa 4,25 MB.
+- **Escalado:** frente al perfil de 24 h (unas 3,2 veces más filas), el pipeline pasa de unos 2,0 s a 8,6 s. El crecimiento es algo superior al lineal porque cada ejecución relee y ordena todo el estado.
+- **Proyección:** si la memoria escala igual, un millón de filas necesitaría unos 4 GB de RSS. Supera el límite de 3 GB del contenedor Spark y conviene medirlo antes de afirmarlo. Por eso no se ejecutó el perfil de un millón en este equipo; queda como siguiente paso.
 
 ### 5.4 Estimación de almacenamiento y coste (hipótesis explícitas)
 
 **Hipótesis:**
 - 6 máquinas y 22 sensores a 1 muestra por minuto.
 - Unos 200 bytes por evento en JSONL.
-- Ratio JSONL/Parquet de entre 5 y 10, que conviene verificar con `format_benchmark.json`.
+- Ratio CSV/Parquet de 6,1, medido en el apartado 5.3; el JSONL es algo mayor que el CSV.
 
 | Escala | Eventos/día | JSONL/día | JSONL/año | Parquet/año (estimado) |
 |---|---:|---:|---:|---:|
