@@ -15,7 +15,7 @@
 | Informe técnico | [`reports/informe.md`](reports/informe.md) |
 | Declaración de ayudas (incluida IA) | [`docs/AYUDAS.md`](docs/AYUDAS.md) |
 
-**Estado de las pruebas:** 16 públicas del alumno, 24 propias y 16 de integración (P01–P11) superadas.
+**Estado de las pruebas:** en el contenedor Docker pasan las 60 pruebas: 4 de infraestructura, 16 públicas del alumno, 24 propias y 16 de integración (P01–P11). Las mediciones de formatos, Spark y volumen están en [`reports/evidencias/`](reports/evidencias/).
 
 **Resultados con el perfil de 24 h (semilla 42):** 31.697 líneas leídas = 31.691 aceptadas + 1 duplicado + 5 rechazos. Se detectan 6 episodios, uno por escenario (S02–S06). Repetir la carga no añade filas y el lote tardío añade exactamente 1.
 
