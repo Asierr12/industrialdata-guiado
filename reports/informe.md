@@ -272,4 +272,4 @@ docker compose run --rm pipeline python scripts/benchmark.py
 docker compose --profile spark build spark && docker compose --profile spark run --rm spark
 ```
 
-Panel: `http://localhost:8503`. Vídeo (3–5 min): `<ENLACE AL VÍDEO>`.
+Panel: `http://localhost:8503`. Vídeo (3 min 26 s): `Video_IndustrialData_Asier_Nunez_Correa.mp4`, adjunto en la entrega de Moodle.
