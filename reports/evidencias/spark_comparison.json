@@ -1,0 +1,31 @@
+{
+  "mode": "Spark local[2]",
+  "spark_version": "4.0.3",
+  "startup_s": 3.385255507993861,
+  "tolerance": "rtol=atol=1e-9",
+  "equivalent": true,
+  "runs": [
+    {
+      "repeat": 1,
+      "pandas_s": 0.09358481600065716,
+      "spark_s": 3.5895602939999662,
+      "rows": 31691,
+      "groups": 150
+    },
+    {
+      "repeat": 2,
+      "pandas_s": 0.08238097399589606,
+      "spark_s": 0.5490183689980768,
+      "rows": 31691,
+      "groups": 150
+    },
+    {
+      "repeat": 3,
+      "pandas_s": 0.09203540200542193,
+      "spark_s": 0.4832023779890733,
+      "rows": 31691,
+      "groups": 150
+    }
+  ],
+  "caveat": "Proceso único, lecturas repetidas sin vaciar caché del sistema; no inferir ventaja distribuida."
+}
