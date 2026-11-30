@@ -1,5 +1,31 @@
 # IndustrialData · Versión guiada individual
 
+**Alumno:** Asier Núñez Correa · Repositorio personal creado desde la plantilla del profesor.
+
+## Mi trabajo (resumen para la corrección)
+
+| Entregable | Dónde |
+|---|---|
+| A1–A6 (validación, duplicados, umbrales, estados, energía, intensidad) | [`src/industrialdata/alumno.py`](src/industrialdata/alumno.py) |
+| A7 (agregación pandas/Spark) | [`src/industrialdata/experimentos.py`](src/industrialdata/experimentos.py) |
+| 24 pruebas propias, cada una con el error que detecta | [`tests/test_propias.py`](tests/test_propias.py) |
+| Hallazgos: tablas y figuras | [`scripts/hallazgos.py`](scripts/hallazgos.py) → `reports/figuras/` |
+| Modelo, diccionario e indicadores | [`docs/modelo_y_contrato.md`](docs/modelo_y_contrato.md) |
+| Decisiones | [`docs/decisiones.md`](docs/decisiones.md) |
+| Informe técnico | [`reports/informe.md`](reports/informe.md) |
+| Declaración de ayudas (incluida IA) | [`docs/AYUDAS.md`](docs/AYUDAS.md) |
+
+**Estado de las pruebas:** 16 públicas del alumno, 24 propias y 16 de integración (P01–P11) superadas.
+
+**Resultados con el perfil de 24 h (semilla 42):** 31.697 líneas leídas = 31.691 aceptadas + 1 duplicado + 5 rechazos. Se detectan 6 episodios, uno por escenario (S02–S06). Repetir la carga no añade filas y el lote tardío añade exactamente 1.
+
+**Problema:** convertir cuatro fuentes heterogéneas (JSONL de sensores, CSV de producción y de mantenimiento, catálogo PostgreSQL) en incidencias e indicadores fiables, sin inventar datos desconocidos.
+
+**Limitaciones:** datos sintéticos; las alertas son por umbral, no fallos confirmados; la energía se integra a partir de muestras de potencia, no de un contador; Spark se ejecuta en `local[2]`. Más detalle en el apartado 6 del informe.
+
+---
+
+
 **UT1 · SBD · RA1 · IES Ataulfo Argenta · Castro Urdiales**
 
 Construirás una plataforma de datos industrial con seis máquinas, cuatro fuentes, escenarios S01–S08 y un panel de calidad, energía e incidencias. Recibes herramientas y componentes preparados para centrar tu trabajo en el tratamiento de los datos, las pruebas y la interpretación de resultados.

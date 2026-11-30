@@ -23,6 +23,10 @@ Cada alumno desarrolla el proyecto completo en un repositorio de su propia cuent
 
 | Fecha | Tarea y decisión | Issue / PR / commit | Comprobación realizada | Qué puedo explicar |
 |---|---|---|---|---|
-| Por completar | | | | |
+| 30/11/2026 | Crear el repositorio desde la plantilla y explorar las fuentes (H1) | commit inicial | Conjuntos de máquinas, claves y cardinalidades en `docs/modelo_y_contrato.md` | Relación sensor→máquina (función) y máquina→sensor (no función) |
+| 30/11/2026 | A1 validación y A2 duplicados/conflictos | commit «A1–A6» | `pytest -k "A1 or A2"` y pruebas propias | Diferencia entre rango físico y operativo; política «primera gana» |
+| 30/11/2026 | A3–A6 reglas, energía e intensidad | commit «A1–A6» | `pytest -m integracion` (16 casos) | Diferencia entre kW y kWh; por qué desconocido ≠ 0 |
+| 30/11/2026 | A7 pandas/Spark y experimentos | commit «A7» | `test_A7_*`, `compare_spark.py` | Por qué Spark local no demuestra escalabilidad |
+| 30/11/2026 | Hallazgos, documentación e informe | commits de documentación | Cifras contrastadas con `snapshots/` | Los cuatro hallazgos y sus limitaciones |
 
 Debes poder explicar el flujo completo. El número de commits no mide por sí solo el aprendizaje. Entrega al profesor la URL de tu repositorio y dale acceso si es privado.
