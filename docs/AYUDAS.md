@@ -17,6 +17,6 @@ He utilizado un asistente de IA (Claude, de Anthropic) en este trabajo. Declaro 
 | `tests/test_propias.py` | Propuso 24 casos con el error que detecta cada uno | Ejecución de las pruebas |
 | `scripts/hallazgos.py`, documentación e informe | Generó tablas, figuras y borradores | Contraste de cada cifra con los ficheros de `snapshots/` y `reports/` |
 
-Errores o limitaciones detectados al verificar: el entorno donde se redactó el código no tenía `pyarrow`, `fastavro` ni `pyspark`; por eso las pruebas de integración y las mediciones de formatos y Spark deben ejecutarse en el contenedor Docker del proyecto, y solo se publican los tiempos medidos allí.
+Errores o limitaciones detectados al verificar: el entorno donde se redactó el código no tenía `pyarrow`, `fastavro` ni `pyspark`; por eso las pruebas y las mediciones de formatos, Spark y volumen se repitieron en el contenedor Docker de mi ordenador (60 pruebas superadas). Solo se publican los tiempos medidos allí (`reports/evidencias/`).
 
 <!-- Asier: revisa esta tabla y añade qué has comprobado tú personalmente antes de entregar. -->
